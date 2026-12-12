@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why study Ancient Greek</title>
+
+<meta name="claude:search" content="An interactive website by a computer science student answering 'Why study Ancient Greek?' for a GREK 101 final project. Tap through the Greek of Matthew 16:18, explore inscription statistics for Greek in first-century Palestine, step through how the Greek New Testament text is transmitted. Also called an interactive study guide or digital portfolio project.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+html{color-scheme:light dark}
+/* Layout: one long page with a sticky section bar; hero is a live Greek reader, then four modules, process, sources. */
+:root{
+  --bg:#EEF1EF; --surface:#FFFFFF; --surface2:#E3E9E6; --fg:#15202B; --muted:#4F5F6B; --line:#C9D3CF;
+  --accent:#0B5E67; --accent-fg:#FFFFFF; --bronze:#8A5A0B; --mark:#F3DFA8; --good:#1F7A45; --warn:#9A5B00;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --greek:'Gentium Plus','Palatino Linotype','Noto Serif',Georgia,serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10181E; --surface:#18232B; --surface2:#1F2E38; --fg:#E7EDEA; --muted:#A3B2BA; --line:#2C3F4B;
+  --accent:#5CC4CE; --accent-fg:#08262A; --bronze:#E2B25A; --mark:#4A3C14; --good:#6FD39A; --warn:#E8B160; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10181E; --surface:#18232B; --surface2:#1F2E38; --fg:#E7EDEA; --muted:#A3B2BA; --line:#2C3F4B;
+  --accent:#5CC4CE; --accent-fg:#08262A; --bronze:#E2B25A; --mark:#4A3C14; --good:#6FD39A; --warn:#E8B160; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:16px/1.65 var(--body);margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.01em}
+h3{font-size:1.2rem}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--accent)}
+.greek{font-family:var(--greek)}
+.eyebrow{font:600 .75rem/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--bronze);margin-bottom:.8rem;display:block}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+nav .wrap{display:flex;gap:.25rem;overflow-x:auto;padding:.5rem max(16px,env(safe-area-inset-left,0px));scrollbar-width:thin}
+nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:.85rem;font-weight:500;padding:.4rem .7rem;border-radius:6px}
+nav a:hover,nav a:focus-visible{background:var(--surface2);color:var(--fg);outline:none}
+header.hero{padding-block:clamp(2.5rem,6vw,4.5rem) 2.5rem}
+.hero h1{font-size:clamp(2.3rem,7vw,4.6rem);font-weight:800;letter-spacing:-.025em;max-width:16ch}
+.hero .sub{font-size:1.15rem;color:var(--muted);max-width:56ch;margin-top:1rem}
+.byline{font-size:.9rem;color:var(--muted);margin-top:1.2rem}
+.reader{margin-top:2.2rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:clamp(1rem,3vw,1.8rem)}
+.reader .ref{font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.8rem}
+.line{font-family:var(--greek);font-size:clamp(1.5rem,4.4vw,2.5rem);line-height:1.5;display:flex;flex-wrap:wrap;gap:.2rem .55rem}
+.tok{font:inherit;color:inherit;background:none;border:0;border-bottom:2px dotted var(--line);padding:0 .1em;cursor:pointer;border-radius:3px}
+.tok:hover{border-color:var(--accent)}
+.tok:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tok[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.tok.pair{border-bottom:2px solid var(--bronze)}
+.gloss{margin-top:1rem;padding:1rem 1.1rem;background:var(--surface2);border-radius:8px;min-height:5.5rem}
+.gloss .g{font-family:var(--greek);font-size:1.4rem}
+.gloss .e{font-weight:600}
+.gloss p{margin:.3rem 0 0;font-size:.95rem;color:var(--muted)}
+.english{margin-top:1rem;font-size:1.05rem}
+.english mark{background:var(--mark);color:var(--fg);padding:0 .2em;border-radius:3px}
+.fine{font-size:.82rem;color:var(--muted)}
+section.mod{padding-block:clamp(2.5rem,6vw,4rem);border-top:1px solid var(--line)}
+section.mod>.wrap>.lede{font-size:1.08rem;color:var(--muted);margin-top:.8rem}
+.btnrow{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+button.btn{font:500 .9rem var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.5rem .85rem;cursor:pointer}
+button.btn:hover{border-color:var(--accent)}
+button.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.btn[aria-pressed="true"],button.btn[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+/* chart */
+.chart{margin-top:1.6rem;display:grid;gap:.7rem}
+.bar{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) 4.5rem;gap:.8rem;align-items:center;background:none;border:0;text-align:left;color:var(--fg);font:inherit;cursor:pointer;padding:.3rem;border-radius:8px}
+.bar:hover,.bar[aria-pressed="true"]{background:var(--surface)}
+.bar:focus-visible{outline:2px solid var(--accent)}
+.bar .lab{font-size:.9rem;line-height:1.3}
+.track{height:20px;background:var(--surface2);border-radius:4px;position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.fill.ext{background:var(--accent);opacity:.45}
+.bar .val{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.note{margin-top:1rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem}
+.note p{margin:.2rem 0 0;font-size:.95rem}
+@media(max-width:600px){.bar{grid-template-columns:1fr 4rem}.bar .track{grid-column:1/-1;grid-row:2}.bar .lab{grid-column:1}}
+/* map */
+.mapbox{margin-top:2rem;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.5rem;align-items:center}
+.mapbox svg{width:100%;height:auto;max-width:100%}
+.mapbox text{font:500 12px var(--body);fill:var(--fg)}
+.mapbox .c{font-weight:700}
+@media(max-width:760px){.mapbox{grid-template-columns:1fr}}
+/* ledger */
+.ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem;margin-top:1.4rem}
+details.case{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.9rem 1.1rem}
+details.case summary{cursor:pointer;font-weight:600;list-style:none}
+details.case summary::-webkit-details-marker{display:none}
+details.case summary:focus-visible{outline:2px solid var(--accent)}
+details.case .tag{display:block;font-size:.8rem;font-weight:500;color:var(--bronze);margin-top:.2rem}
+details.case p{margin:.7rem 0 0;font-size:.93rem}
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.4rem}
+.panel{margin-top:1rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.2rem 1.4rem}
+.panel ul{margin:.5rem 0 0;padding-left:1.2rem}
+.panel li{margin:.25rem 0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;margin-top:1.4rem}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.callout{background:var(--surface2);border-radius:8px;padding:1.1rem 1.3rem}
+.callout .greek{font-size:1.25rem}
+/* word lab */
+.lab{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:1.2rem;margin-top:1.4rem}
+.lab .list{display:flex;flex-direction:column;gap:.4rem}
+.lab .list .btn{text-align:left}
+.lab .list .greek{font-size:1.15rem}
+.lab .detail{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.3rem 1.5rem;min-width:0}
+.lab .detail h3 .greek{font-size:1.9rem}
+.lab .detail h4{font:600 .78rem var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--bronze);margin:1.1rem 0 .3rem}
+.lab .detail p{margin:0 0 .6rem;font-size:.97rem}
+@media(max-width:700px){.lab{grid-template-columns:1fr}.lab .list{flex-direction:row;flex-wrap:wrap}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem;margin-top:1.4rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:1.1rem 1.2rem}
+.card .src{font-size:.78rem;color:var(--bronze);font-weight:600;margin-bottom:.3rem}
+.card p{font-size:.93rem;margin:.3rem 0 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.scroll{overflow-x:auto;margin-top:1.2rem;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+blockquote{margin:1rem 0;padding:.2rem 0 .2rem 1.1rem;border-left:3px solid var(--bronze);color:var(--muted);max-width:68ch}
+/* essay */
+.essay{max-width:68ch;margin-top:1.5rem}
+.essay h3{margin:2.4rem 0 .8rem;font-size:1.45rem}
+.essay p{font-size:1.02rem}
+.essay .cite{white-space:nowrap}
+.works li{margin:.7rem 0;max-width:72ch}
+footer{padding-block:2.5rem 4rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Sections"><div class="wrap">
+<a href="#top">Start</a><a href="#world">1 · The world</a><a href="#manuscripts">2 · The manuscripts</a><a href="#words">3 · The words</a><a href="#lenses">4 · The lenses</a><a href="#class">5 · From class</a><a href="#process">Process</a><a href="#sources">Sources</a>
+</div></nav>
+
+<div class="wrap">
+<header class="hero" id="top">
+  <span class="eyebrow">GREK 101 · Final project</span>
+  <h1>Why study Ancient Greek?</h1>
+  <p class="sub">So I can read the passage itself, not only a translation of it. This site is a small interactive program that shows what that looks like, built from four academic sources.</p>
+  <p class="byline">Rujul Sivakumar · Computer Science · GREK 101</p>
+
+  <div class="reader" aria-labelledby="rd-h">
+    <div class="ref"><strong id="rd-h">Try it: tap any word</strong><span>Matthew 16:18</span></div>
+    <div class="line" id="line"></div>
+    <div class="english" id="english">“You are <mark>Peter</mark>, and upon this <mark>rock</mark> I will build my church.”</div>
+    <div class="gloss" id="gloss" aria-live="polite"><span class="e">Start with the two highlighted words.</span><p>In English, “Peter” and “rock” look unrelated. In the Greek they are two forms of one word family. Tap them to see what Stanley Porter says about that.</p></div>
+    <div class="btnrow"><button class="btn" id="showpair" aria-pressed="false">Show the pair</button></div>
+    <p class="fine" style="margin-top:.8rem">Word-by-word glosses are plain dictionary meanings. Notes with page numbers come from Porter, “Did Jesus Ever Teach in Greek?” (1993).</p>
+  </div>
+</header>
+</div>
+
+<!-- MODULE 1 -->
+<section class="mod" id="world"><div class="wrap">
+  <span class="eyebrow">Module 1 · The historical role of Greek</span>
+  <h2>Greek was part of the world of the Gospels</h2>
+  <p class="lede">My first reason is simple. If Greek was a real language in the places where these stories happened, then learning it connects me directly to the passages. Porter’s 1993 article argues that it was, and that the case is stronger than many scholars have recognized.</p>
+
+  <h3 style="margin-top:2.2rem">The inscription numbers</h3>
+  <p class="fine">Tap a bar for the detail and page reference. All figures are from Porter (1993).</p>
+  <div class="chart" id="chart" role="group" aria-label="Share of inscriptions in Greek"></div>
+  <div class="note" id="chartnote" aria-live="polite"></div>
+
+  <div class="mapbox">
+    <div>
+      <h3>Galilee was surrounded</h3>
+      <p style="margin-top:.7rem">Porter calls lower Galilee the Palestinian area most heavily influenced by Greek language and culture. Matthew 4:15 names it “Galilee of the Gentiles”. It was a center for trade among the Mediterranean, the Sea of Galilee and the Decapolis (210).</p>
+      <p>Nazareth was a small village of about 1,600 to 2,000 people, yet it overlooked a branch of the Via Maris, one of the busiest trade routes in ancient Palestine, so Jesus did not grow up in linguistic isolation (211).</p>
+    </div>
+    <svg viewBox="0 0 420 330" role="img" aria-label="Schematic of Greek-speaking cities around lower Galilee, not to scale">
+      <rect x="130" y="110" width="160" height="110" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <text class="c" x="210" y="150" text-anchor="middle">Lower Galilee</text>
+      <text x="210" y="170" text-anchor="middle">Nazareth · Cana · Nain</text>
+      <text x="210" y="188" text-anchor="middle">Capernaum · Sepphoris</text>
+      <text x="210" y="206" text-anchor="middle">Tiberias</text>
+      <text x="10" y="150">Acco-Ptolemais</text><text x="10" y="168">Tyre · Sidon</text>
+      <text x="290" y="40" text-anchor="middle">Panias–Caesarea Philippi</text>
+      <text x="320" y="130">Hippos</text><text x="320" y="165">Gadara</text>
+      <text x="300" y="262">Scythopolis · Gaba</text>
+      <text x="10" y="318" class="fine" style="font-size:11px">Schematic only, not to scale. Source: Porter 1993, 210–11.</text>
+    </svg>
+  </div>
+
+  <h3 style="margin-top:2.6rem">Five scenes where Jesus may have spoken Greek</h3>
+  <p>Porter says it is “virtually certain” that Jesus used Greek at various times, and he rates his scenes differently. I kept his levels of confidence. Open each card.</p>
+  <div class="ledger" id="ledger"></div>
+  <p class="fine" style="margin-top:1rem">Porter notes that Aramaic was probably Jesus’ primary language (201), that no contemporary scholar would argue he spoke only Greek (204), and that scholars such as Meier and Fitzmyer question several of these scenes (224 n. 87). His claim is that the Greek possibility cannot be ruled out “on the basis of presupposition alone” (235).</p>
+</div></section>
+
+<!-- MODULE 2 -->
+<section class="mod" id="manuscripts"><div class="wrap">
+  <span class="eyebrow">Module 2 · The importance of original manuscripts</span>
+  <h2>An English Bible sits at the end of a long chain</h2>
+  <p class="lede">Metzger and Ehrman’s <em>The Text of the New Testament</em> is the standard textbook on how the Greek text is reconstructed. Its chapters show how much work stands between the earliest Greek manuscripts and the wording a translator starts from. Pick a stage.</p>
+  <div class="tabs" role="tablist" id="mstabs"></div>
+  <div class="panel" id="mspanel" role="tabpanel" aria-live="polite"></div>
+
+  <div class="split">
+    <div class="callout">
+      <h3>A case from Porter’s footnotes</h3>
+      <p style="margin-top:.6rem">For Mark 7:25–30, the scene in the region of Tyre, Porter notes that many good early manuscripts read <span class="greek">“Tyre and Sidon”</span>. He judges that this is probably assimilation to Mark 7:31 and Matthew 15:21, and that the United Bible Societies’ Greek New Testament (3rd ed.) gives the reading “Tyre” an A rating (226 n. 95).</p>
+      <p class="fine" style="margin:0">That is the textbook method working on one verse: weigh the manuscripts, then ask which reading explains the others.</p>
+    </div>
+    <div class="callout">
+      <h3>Where my own major shows up</h3>
+      <p style="margin-top:.6rem">The textbook has a section on the use of computers in textual criticism. Its listed topics are collecting, recording and storing data, presenting the data, statistical analyses and hypertext possibilities. The publisher’s description adds that the fourth edition examines computers in the collection and evaluation of manuscript evidence.</p>
+      <p class="fine" style="margin:0">Greek and computer science are not separate worlds here.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- MODULE 3 -->
+<section class="mod" id="words"><div class="wrap">
+  <span class="eyebrow">Module 3 · The importance of language in interpretation</span>
+  <h2>Word lab</h2>
+  <p class="lede">Five places where the Greek itself is part of the argument. Each entry sticks to what Porter (1993) writes, with page numbers.</p>
+  <div class="lab">
+    <div class="list" id="wlist" role="tablist" aria-label="Greek words"></div>
+    <div class="detail" id="wdetail" role="tabpanel" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<!-- MODULE 4 -->
+<section class="mod" id="lenses"><div class="wrap">
+  <span class="eyebrow">Module 4 · How scholars read the language</span>
+  <h2>Reading lenses from linguistics</h2>
+  <p class="lede">Two of my sources treat the Greek of the New Testament as a subject for modern linguistics. These cards list the lenses they name, so that I know what to look for when I read.</p>
+  <div class="cards" id="lenscards"></div>
+</div></section>
+
+<!-- CLASS -->
+<section class="mod" id="class"><div class="wrap">
+  <span class="eyebrow">Module 5 · From our class</span>
+  <h2>Greek words and Greek inscriptions in GREK 101</h2>
+  <p class="lede">Professor Hartman’s lecture “Work Like an Ancient Greek” gave me a second way to answer my question. The lecture reads Greek vocabulary and a Greek inscription to learn how ancient people lived. That is the same method Porter uses when he reads inscriptions to learn which language people spoke.</p>
+  <div class="cards">
+    <div class="card"><div class="src">Lecture slides · vocabulary</div><h3><span class="greek">ἔργον</span> and <span class="greek">πόνος</span></h3>
+      <p><span class="greek">ἔργον, ἔργου, τὸ</span> means “work, labor, task”, that which has been done or made. <span class="greek">πόνος, πόνου, ὁ</span> means “hard work, toil”, especially degrading and painful work, often done under compulsion.</p>
+      <p>One English word, “work”, hides a distinction the Greek makes in two words. This is the same lesson as Peter and the rock in Module 3.</p></div>
+    <div class="card"><div class="src">Lecture slides · Hesiod</div><h3>Works and Days</h3>
+      <p>The slides quote Hesiod’s didactic poem (c. 700 BCE), which combines a “farmer’s almanac” with myth: “Work is no disgrace: it is idleness which is a disgrace.” The slides pair it with the bee metaphor and ask whether we hold comparable views today.</p></div>
+    <div class="card"><div class="src">Lecture slides · epigraphy</div><h3>A manumission at Delphi</h3>
+      <p>SGDI 2.1798 (c. 168 BCE) records Theodora selling a homebred female slave, Damarchis, to Pythian Apollo for four minas of silver, on condition that she be free. The slides note that 4 minas equals 400 drachmas, and that a <em>paramone</em> clause kept her with Theodora for Theodora’s life.</p></div>
+  </div>
+  <div class="split">
+    <div class="callout"><h3>What the inscription shows</h3>
+      <p style="margin-top:.6rem">The slides draw several points from one text: the price of a skilled slave, the religious practice of giving freedom to the god, the names of witnesses, and the ambiguous status of children born under a <em>paramone</em> clause. The Polygonal wall at Delphi, where such inscriptions were cut, is described in the slide notes as laden with manumission inscriptions.</p></div>
+    <div class="callout"><h3>How it connects to my question</h3>
+      <p style="margin-top:.6rem">Porter learns that Greek was widely used by Jews in Palestine from funerary inscriptions and from the Theodotus inscription (220–22). The class learned about enslavement and religion from a Greek inscription at Delphi. In both cases, the Greek on the stone is evidence, and I can only weigh it if I can read it.</p></div>
+  </div>
+  <p class="fine" style="margin-top:1rem">Source: Hartman, “Work Like an Ancient Greek (Business Studies),” GREK 101 lecture slides. The slides list Pomeroy, Liddell and Scott, Dillon and Garland, Fisher, Hartman and Patterson as their sources.</p>
+</div></section>
+
+<!-- PROCESS -->
+<section class="mod" id="process"><div class="wrap">
+  <span class="eyebrow">Process</span>
+  <h2>From proposal to program</h2>
+  <p class="lede">The assignment asks how my plan changed. It did not change much, and that is part of the story. I kept my original answer and the website format.</p>
+  <div class="split">
+    <div>
+      <h3>My proposal</h3>
+      <blockquote>“I am leaning towards a computer program to display my project. I am currently pursuing a degree in Computer Science, so leveraging skills I have already learned could make my final project be presented in a better way.”</blockquote>
+      <blockquote>“I would most likely answer the question of ‘Why Study Ancient Greek’ in relation to the reason for selecting this course this semester, which is to be able to recognize and interpret Greek words when doing a dive into Biblical passages.”</blockquote>
+      <p class="fine">The proposal also considered a text adventure and a YouTube video edit. I chose a website.</p>
+    </div>
+    <div>
+      <h3>My rough draft</h3>
+      <blockquote>“My goal is to create an interactive program that demonstrates this.”</blockquote>
+      <blockquote>“Ultimately, I want this project to demonstrate that studying Ancient Greek is not simply about learning another language, but it has real world applications.”</blockquote>
+    </div>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Rough draft focus area</th><th>Where it lives here</th><th>Main source</th></tr></thead>
+    <tbody>
+      <tr><td>The historical role of Greek</td><td>Module 1: inscription chart, Galilee map, scene ledger</td><td>Porter 1993</td></tr>
+      <tr><td>The importance of original manuscripts</td><td>Module 2: stages of textual criticism</td><td>Metzger and Ehrman 2005</td></tr>
+      <tr><td>The importance of language in interpretation</td><td>Modules 3 and 4: word lab and reading lenses</td><td>Porter 1993; Porter 2022; Porter and Pitts 2013</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<!-- SOURCES -->
+<section class="mod" id="sources"><div class="wrap">
+  <span class="eyebrow">Sources</span>
+  <h2>Works cited</h2>
+  <p class="lede">All four sources are from my annotated source list. They are published by a journal, a university press, and academic publishers (Oxford University Press, Cambridge University Press and Brill).</p>
+  <ol class="works essay" style="padding-left:1.2rem">
+    <li>Metzger, Bruce M., and Bart D. Ehrman. <em>The Text of the New Testament: Its Transmission, Corruption, and Restoration.</em> 4th ed. Oxford University Press, 2005. <a href="https://global.oup.com/academic/product/the-text-of-the-new-testament-9780195161229">Publisher page</a>.</li>
+    <li>Porter, Stanley E. “Did Jesus Ever Teach in Greek?” <em>Tyndale Bulletin</em> 44, no. 2 (1993): 199–235. <a href="https://doi.org/10.53751/001c.30458">doi.org/10.53751/001c.30458</a>.</li>
+    <li>Porter, Stanley E. <em>New Testament Theology and the Greek Language: A Linguistic Reconceptualization.</em> Cambridge University Press, 2022. <a href="https://doi.org/10.1017/9781009240024">doi.org/10.1017/9781009240024</a>.</li>
+    <li>Porter, Stanley E., and Andrew W. Pitts, eds. <em>The Language of the New Testament: Context, History, and Development.</em> Linguistic Biblical Studies 6. Leiden: Brill, 2013. <a href="https://search.worldcat.org/title/839985102">WorldCat record</a>.</li>
+    <li>Hartman. “Work Like an Ancient Greek (Business Studies).” GREK 101: Ancient &amp; Biblical Greek I lecture slides, University of Delaware.</li>
+  </ol>
+  <p class="fine" style="margin-top:1.5rem">Page numbers in Modules 1 and 3 refer to Porter (1993). For Metzger and Ehrman, Porter (2022) and Porter and Pitts (2013), the site relies on the chapter lists and publisher descriptions, so it cites them by content and not by page.</p>
+</div></section>
+
+<footer><div class="wrap">Rujul Sivakumar · GREK 101 · Final project, Fall 2026</div></footer>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+
+/* ---------- hero reader ---------- */
+var toks=[
+ {g:'σὺ',e:'you',n:'A pronoun meaning “you”.'},
+ {g:'εἶ',e:'are',n:'A form of “to be”.'},
+ {g:'Πέτρος',e:'Peter',pair:1,n:'Masculine noun and the name given to Simon. Porter says it is frequently understood as a simple “stone”, a name for an individual male (231).'},
+ {g:'καὶ',e:'and',n:'“And”.'},
+ {g:'ἐπὶ',e:'upon',n:'“On” or “upon”.'},
+ {g:'ταύτῃ',e:'this',n:'“This”, agreeing with the feminine word that follows.'},
+ {g:'τῇ',e:'the',n:'The article, feminine here.'},
+ {g:'πέτρᾳ',e:'rock',pair:1,n:'Feminine noun, so inappropriate as a man’s name. Porter says it often refers to a mass of rock, a firm foundation (231). The change from Πέτρος to πέτρα is what he argues is well explained in Greek.'},
+ {g:'οἰκοδομήσω',e:'I will build',n:'“I will build”. Porter’s translation reads “I intend to build” (231).'},
+ {g:'μου',e:'my',n:'“My”.'},
+ {g:'τὴν',e:'the',n:'The article, feminine.'},
+ {g:'ἐκκλησίαν',e:'assembly, church',n:'In the Gospels only here and Matthew 18:17. In Herodotus a simple meeting; in the Attic period it could be the authoritative Athenian political body (233).'}
+];
+var line=$('#line'),gl=$('#gloss'),showpair=false;
+toks.forEach(function(t,i){
+  var b=document.createElement('button');b.type='button';b.className='tok';b.textContent=t.g;b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.tok').forEach(function(x){x.setAttribute('aria-pressed','false')});
+    b.setAttribute('aria-pressed','true');
+    gl.innerHTML='<span class="g">'+t.g+'</span> <span class="e">· '+esc(t.e)+'</span><p>'+esc(t.n)+'</p>';
+  });
+  t._b=b;line.appendChild(b);
+});
+$('#showpair').addEventListener('click',function(){
+  showpair=!showpair;this.setAttribute('aria-pressed',showpair);
+  toks.forEach(function(t){if(t.pair)t._b.classList.toggle('pair',showpair)});
+  if(showpair){gl.innerHTML='<span class="e">Two words, one family.</span><p>Porter reads <span class="greek">Πέτρος</span> and <span class="greek">πέτρα</span> as a deliberate alternation. He notes that others disagree: Cullmann says the pun cannot work in Greek, while Lampe and Hughes say it works only in Greek (230 n. 111).</p>'}
+});
+
+/* ---------- chart ---------- */
+var stats=[
+ {l:'Beth She’arim catacombs (Galilee)',lo:80,hi:80,v:'up to 80%',p:'222',n:'At this Jewish burial site, where many significant religious figures including rabbis are buried, the earliest catacombs (first to second centuries) are all in Greek. Up to 80% of the catacombs are in Greek, some of it quite colloquial.'},
+ {l:'Ancient Jewish inscriptions, Mediterranean world',lo:68,hi:70,v:'68–70%',p:'221',n:'68% of all ancient Jewish inscriptions from the Mediterranean world are in Greek, or 70% if bilingual inscriptions with Greek count. Porter quotes van der Horst: Greek was probably the language of more than two-thirds of Jews in the Imperial period.'},
+ {l:'Palestinian funerary inscriptions',lo:55,hi:60,v:'55–60%',p:'222',n:'Taking all Palestinian funerary inscriptions into account, it is estimated that 55 to 60% are in Greek. Porter calls the statistics possibly a conservative estimate of how many people spoke Greek.'},
+ {l:'Inscriptions found in Jerusalem',lo:40,hi:40,v:'40%',p:'219 n. 71',n:'“Fully 40% of the inscriptions found in Jerusalem are in Greek.” Separately, Porter notes that the number of Jerusalem epitaphs in Greek is approximately equal to the number in Semitic languages (222).'}
+];
+var ch=$('#chart'),cn=$('#chartnote');
+function show(s,btn){
+  document.querySelectorAll('.bar').forEach(function(x){x.setAttribute('aria-pressed','false')});
+  btn.setAttribute('aria-pressed','true');
+  cn.innerHTML='<strong>'+esc(s.l)+'</strong> · Porter 1993, p. '+s.p+'<p>'+esc(s.n)+'</p>';
+}
+stats.forEach(function(s,i){
+  var b=document.createElement('button');b.type='button';b.className='bar';b.setAttribute('aria-pressed','false');
+  b.innerHTML='<span class="lab">'+esc(s.l)+'</span><span class="track"><span class="fill" style="width:'+s.lo+'%"></span>'+(s.hi>s.lo?'<span class="fill ext" style="left:'+s.lo+'%;width:'+(s.hi-s.lo)+'%"></span>':'')+'</span><span class="val">'+s.v+'</span>';
+  b.addEventListener('click',function(){show(s,b)});
+  ch.appendChild(b);
+  if(i===0)show(s,b);
+});
+
+/* ---------- ledger ---------- */
+var cases=[
+ {t:'Jesus before Pilate',r:'Mark 15:2–5; Matt 27:11–14; Luke 23:2–5; John 18:29–38',c:'“Most likely” (225)',b:'Porter finds it highly unlikely that Pilate knew a Semitic language, and no interpreter is mentioned. He concludes it is most likely that Jesus spoke to Pilate in Greek, and that we may have Jesus’ actual words in two Greek words, σὺ λέγεις (225–26).'},
+ {t:'The woman near Tyre',r:'Mark 7:25–30',c:'“Likelihood” (227)',b:'Mark calls her a Ἑλληνίς, a Syrophoenician by birth. No interpreter is mentioned, so Porter says the context clearly indicates the likelihood that Jesus spoke Greek to her (226–27).'},
+ {t:'Greeks ask for Jesus',r:'John 12:20–28',c:'“Presumption” (228)',b:'Greeks come to Philip, who goes to Andrew. Both have Greek names and were from Bethsaida. If the incident is historical, Porter says there is a presumption that Jesus could have addressed some words to them in Greek (227–28).'},
+ {t:'The centurion in Capernaum',r:'Matt 8:5–13; Luke 7:2–10',c:'“Likelihood… if he spoke directly to him” (229)',b:'Matthew and Luke both keep Jesus’ commendation of the centurion. Porter notes that Luke includes Jewish emissaries, which could exclude this example if Luke’s version is original (228–29).'},
+ {t:'Caesarea Philippi',r:'Matt 16:13–20; Mark 8:27–30; Luke 9:18–21',c:'“Reasonable likelihood, if not probability” (229)',b:'The teaching appears only in Matthew. Porter points to the Hellenistic setting, the Peter wordplay, the periphrastic perfects in verse 19 and the word ἐκκλησία as signs of material formulated early in Greek (229–35).'}
+];
+var lg=$('#ledger');
+cases.forEach(function(c){
+  var d=document.createElement('details');d.className='case';
+  d.innerHTML='<summary>'+esc(c.t)+'<span class="tag">'+esc(c.r)+' · '+esc(c.c)+'</span></summary><p>'+esc(c.b)+'</p>';
+  lg.appendChild(d);
+});
+
+/* ---------- manuscripts ---------- */
+var stages=[
+ {k:'Materials',h:'The making of ancient books',u:['Papyrus, parchment and ink making','The forms of ancient books','Ancient scribes and their handiwork','“Helps for readers”: chapter divisions, punctuation, glosses and more','Statistics of Greek manuscripts of the New Testament']},
+ {k:'Witnesses',h:'Important witnesses to the text',u:['Greek papyri, majuscule manuscripts and minuscule manuscripts','Ancient versions: Syriac, Latin, Coptic, Gothic, Armenian, Georgian, Ethiopic and Old Slavonic','Patristic quotations from the New Testament']},
+ {k:'Printed editions',h:'The history of Greek New Testament editions',u:['The precritical period: from Ximenes and Erasmus to the Elzevirs, and the dominance of the Textus Receptus','The modern critical period: from Griesbach to the present, and the overthrow of the Textus Receptus']},
+ {k:'Methods',h:'Modern methods of textual criticism',u:['The classical method and reactions against it','Alternative methods: the Majority Text and thoroughgoing eclecticism','Conjectural emendation','Determining family relationships among manuscripts, including the Claremont Profile Method','The use of computers, and significant ongoing projects']},
+ {k:'Errors',h:'Causes of error in transmission',u:['Unintentional changes: faulty eyesight, faulty hearing, errors of the mind, errors of judgment','Intentional changes: spelling and grammar, harmonistic corruptions, clearing up historical and geographical difficulties, conflation of readings, doctrinal alterations, and addition of miscellaneous details']},
+ {k:'Text types',h:'The history of the transmission of the text',u:['The Western text','The Alexandrian text','The Byzantine text','Use of textual data for the social history of early Christianity']},
+ {k:'Choosing a reading',h:'The practice of textual criticism',u:['Basic criteria for evaluating variant readings','External evidence and internal evidence','Textual analysis of selected passages']}
+];
+var tabs=$('#mstabs'),pan=$('#mspanel');
+function pick(i,b){
+  tabs.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected','false')});
+  b.setAttribute('aria-selected','true');
+  var s=stages[i];
+  pan.innerHTML='<h3>'+esc(s.h)+'</h3><ul>'+s.u.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><p class="fine" style="margin:.9rem 0 0">Topics as listed in the table of contents of Metzger and Ehrman, 4th ed.</p>';
+}
+stages.forEach(function(s,i){
+  var b=document.createElement('button');b.type='button';b.className='btn';b.setAttribute('role','tab');b.setAttribute('aria-selected','false');b.textContent=(i+1)+'. '+s.k;
+  b.addEventListener('click',function(){pick(i,b)});tabs.appendChild(b);if(i===0)pick(0,b);
+});
+
+/* ---------- word lab ---------- */
+var words=[
+ {g:'Πέτρος / πέτρα',tab:'Peter and rock',h:'Πέτρος / πέτρα',ref:'Matthew 16:18 · Porter 1993, 230–31',
+  a:'In Aramaic, Porter says, Jesus would apparently have said the same word twice: “You are kepha and upon this kepha I intend to build my church.” In Greek the text has two cognate words.',
+  b:'Πέτρος is a masculine noun, the name given to Simon (Mark 3:16; Luke 6:14). πέτρα is feminine, inappropriate as a man’s name, and often refers to a mass of rock. Porter’s rendering: “You are πέτρος (a name for an individual male and a single stone) and upon this πέτρα (firm foundation of stone) I intend to build my church.”',
+  c:'He argues that this accounts well for the alternation in Greek and that the wordplay is not part of Matthew’s redactional tendency, since no similar scene exists in Matthew. He lists the opposing view: Cullmann says the pun cannot work in Greek; Lampe, Hughes and Gundry say it works only in Greek. He sets aside whether Jesus founds the church on Peter himself (231 n. 113).'},
+ {g:'ἐκκλησία',tab:'Church or assembly',h:'ἐκκλησία',ref:'Matthew 16:18; 18:17 · Porter 1993, 232–34',
+  a:'The word appears in the Gospels only at Matthew 16:18 and 18:17. Some have taken it as a sign of later church formulation, or of a later translation of a Hebrew or Aramaic word.',
+  b:'Porter lists its range in Greek: in Herodotus a simple gathering of people; in the Attic period the authoritative Athenian political body (Plato, Gorgias 452E, 456B; Thucydides 2.22.1); and other assemblies gathered for various purposes (Euripides, Rhesus 139; Xenophon, Anabasis). The general sense persists in Acts 19:39.',
+  c:'Porter notes that ἐκκλησία is frequent in Paul’s letters and Acts, and suggests Christians may have adopted it from Jesus’ own use. In 16:18 he reads it as an idealized assembly of Jesus’ followers, and in 18:17 as a specific body of followers.'},
+ {g:'σὺ λέγεις',tab:'“You say”',h:'σὺ λέγεις',ref:'Mark 15:2 and parallels · Porter 1993, 224–26',
+  a:'Pilate asks σὺ εἶ ὁ βασιλεὺς τῶν Ἰουδαίων; (“Are you the king of the Jews?”) and Jesus replies σὺ λέγεις (“You say”).',
+  b:'Porter reasons that the Synoptic accounts and John appear to be two separate accounts of the trial that share almost no wording except in this exchange (John 18:33–34, 37; Mark 15:2; Matthew 27:11; Luke 23:3). He says σὺ λέγεις appears nowhere else in the Synoptic Gospels as a statement, which suggests it is not Gospel redaction (226).',
+  c:'Using the criteria of multiple attestation and dissimilarity, he concludes that we likely have the Greek wording of Pilate’s question and “in these two words we may well have Jesus’ actual response” (226).'},
+ {g:'Ἑλληνίς / Ἑλληνισταί',tab:'Greek-speakers',h:'Ἑλληνίς / Ἑλληνισταί',ref:'Mark 7:26; Acts 6:1 · Porter 1993, 210 n. 34, 226–27',
+  a:'Mark calls the woman near Tyre a Ἑλληνίς, Συροφοινικίσσα by birth, meaning a gentile (7:26). Porter says the description makes sure the reader knows she was a Greek-speaker despite her birth.',
+  b:'In Acts 6:1 a distinction is made between Ἑλληνισταί and Ἑβραῖοι, probably a linguistic distinction between Jews who spoke mainly Greek and those who spoke mainly Aramaic or also spoke Aramaic. Porter says that before the third century A.D. these terms were virtually exclusively linguistic. All seven men appointed in Acts 6:5 to serve the Greek-speaking group have Greek names.',
+  c:'Porter’s point is that a significant part of the population, including people in Jerusalem, spoke mostly Greek.'},
+ {g:'ἔσται δεδεμένον',tab:'Binding and loosing',h:'ἔσται δεδεμένον',ref:'Matthew 16:19 · Porter 1993, 231–32, 234',
+  a:'Verse 19 uses a periphrastic construction: a future form of “to be” with a perfect participle. Porter says debate over it has not disputed its Greek origin but has disputed its meaning and translation.',
+  b:'He argues that a more accurate understanding appreciates the stative rather than temporal aspect of the perfect participle. His translational gloss: “whatever you might bind upon the earth [if such a binding event were to occur], this is projected as being in a state of boundness in heaven; and whatever you might loose upon the earth shall be in a state of loosedness in heaven.”',
+  c:'He adds that the closest known parallel for “loose and bind” is in Josephus (Jewish War 1.111), which says the Pharisees ingratiated themselves with the empress Alexandra so that they might loose and bind. This is an example of grammar and vocabulary doing interpretive work.'}
+];
+var wl=$('#wlist'),wd=$('#wdetail');
+function wpick(i,b){
+  wl.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected','false')});
+  b.setAttribute('aria-selected','true');
+  var w=words[i];
+  wd.innerHTML='<h3><span class="greek">'+w.h+'</span></h3><p class="fine">'+esc(w.ref)+'</p><h4>The question</h4><p>'+esc(w.a)+'</p><h4>What the Greek shows</h4><p>'+esc(w.b)+'</p><h4>Porter’s argument</h4><p>'+esc(w.c)+'</p>';
+}
+words.forEach(function(w,i){
+  var b=document.createElement('button');b.type='button';b.className='btn';b.setAttribute('role','tab');b.setAttribute('aria-selected','false');
+  b.innerHTML='<span class="greek">'+w.g+'</span><br><span class="fine" style="color:inherit">'+esc(w.tab)+'</span>';
+  b.addEventListener('click',function(){wpick(i,b)});wl.appendChild(b);if(i===0)wpick(0,b);
+});
+
+/* ---------- lenses ---------- */
+var lenses=[
+ {s:'Porter 1993',t:'Register',b:'A given linguistic code can be used in different contexts for different purposes. Hellenistic Greek had its own register system, and the language of the papyri must be told apart from literary texts such as Josephus (208).'},
+ {s:'Porter 1993',t:'Prestige language',b:'A prestige language dominates the political, educational and economic forces in a multilingual setting. In Palestine that was Greek, even where it was not a speaker’s first language (208–9).'},
+ {s:'Porter 1993',t:'Verbal aspect',b:'Porter reads the periphrastic perfect in Matthew 16:19 through its stative aspect, not only through time (232).'},
+ {s:'Porter 2022',t:'Language and theology',b:'A language-based critique of New Testament theology that compares it with the development of language study from the Enlightenment to the present, and reconceptualizes the field through modern linguistics. It includes a case study of the Son of Man.'},
+ {s:'Porter and Pitts 2013',t:'Bilingualism and register',b:'The collection opens with social contexts and registers, including an essay on implications of bilingualism for New Testament exegesis (Watt) and one on Markan idiolect (Decker).'},
+ {s:'Porter and Pitts 2013',t:'History of the language',b:'Essays on the history of Ancient Greek with a view to the New Testament (Watt), varieties of Greek (Land) and the Atticist grammarians (Lee), plus Atticism in Luke-Acts (Adams).'},
+ {s:'Porter and Pitts 2013',t:'Grammar in practice',b:'Studies of Greek word order and clause structure (Pitts), the imperfect tense in Mark (Decker), and Greek in Roman Egypt (Gignac).'},
+ {s:'Metzger and Ehrman 2005',t:'Social and ideological influences',b:'The publisher notes that the fourth edition examines the effects of social and ideological influences on scribes, so the text has its own history of readers and copyists.'}
+];
+var lc=$('#lenscards');
+lenses.forEach(function(l){
+  var d=document.createElement('div');d.className='card';
+  d.innerHTML='<div class="src">'+esc(l.s)+'</div><h3>'+esc(l.t)+'</h3><p>'+esc(l.b)+'</p>';lc.appendChild(d);
+});
+})();
+</script>
+
+</body>
+</html>
